@@ -1,6 +1,6 @@
 # Project Handoff
 
-> **Ultimo aggiornamento:** 2026-12-18 11:12
+> **Ultimo aggiornamento:** 2026-12-18 11:15
 
 ## Stato attuale
 Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engineering-toolkit/`), portabile tra Windows, Linux e macOS, versionato in repository GitHub pubblico (`thedada333/engineering-toolkit`) con **auto-sync multi-dispositivo attivo**:
@@ -22,6 +22,13 @@ Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engine
 - **Limite piattaforma su `/compact`**: Antigravity consente l'esecuzione di `/compact` solo all'utente; mantenuto avviso automatico a `>= 100k` token + guardia opzionale `blockAboveCompactThreshold`.
 
 ## Registro modifiche
+
+### 2026-12-18 11:15 — Nuova skill `pr-review` (PR review & diff audit)
+- **Sintesi**: aggiunta la skill unificata `pr-review` per revisione strutturata di PR e `git diff` locali (5 assi di audit, severità `[BLOCKER]`/`[MAJOR]`/`[MINOR]`, verdetto `APPROVE` / `APPROVE WITH NITS` / `REQUEST CHANGES`) e aggiornati `README.md` e `plugin.json`.
+- **File modificati**:
+  - `skills/pr-review/SKILL.md` — creata nuova skill `pr-review`.
+  - `README.md`, `plugin.json`, `HANDOFF.md` — aggiunta documentazione, descrizione e prompt suggerito per `pr-review`.
+- **Verifica**: validazione JSON `plugin.json`, `check_portability.py`, `preflight_scan.py` (`PASS`), misura impatto token del plugin e push su `origin/main` via `scripts/sync_plugin.py push`.
 
 ### 2026-12-18 11:12 — Finestra quota 5h, nuova skill `root-cause-debug` e README per repo pubblica
 - **Sintesi**: aggiunta la percentuale rimanente della finestra `5h` nella barra `PostInvocation` da `agy usage --json`, creata la skill `root-cause-debug` (flusso disciplinato in 5 passi), e aggiornati `README.md`, `plugin.json` e `rules/AGENTS.md` per l'uso su repository pubblica (installazione 1-comando in sola lettura + nota `agy update` per `v1.5.22+`).

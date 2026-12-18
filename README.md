@@ -10,6 +10,7 @@ Plugin globale unificato e portabile (**Windows + Linux + macOS**) per progetti 
 3. **`tech-deck-builder`** — Crea presentazioni tecniche pulite e coerenti con lo stile in `config.json`; include `scripts/build_deck.py` con output **HTML interattivo (stampa PDF 16:9)**, **Marp Markdown** e **PowerPoint `.pptx`** (se `python-pptx` è installato).
 4. **`preflight-check`** — Audit pre-consegna / pre-push (segreti hardcoded, `.env`, file spazzatura/pesanti, CRLF, test/lint, `README`/`HANDOFF`) con report `PASS` / `WARN` / `BLOCK` tramite `scripts/preflight_scan.py`.
 5. **`root-cause-debug`** — Flusso disciplinato di debugging in 5 passi (riproduzione, ipotesi falsificabili, isolamento causa radice, fix minimo e verifica di regressione) per evitare patch a tentoni.
+6. **`pr-review`** — Revisione strutturata di Pull Request e `git diff` locale (bug logici, edge case, regressioni, sicurezza, test mancanti) con severità `[BLOCKER]` / `[MAJOR]` / `[MINOR]` e verdetto finale.
 
 ### Regole sempre attive (`rules/AGENTS.md`)
 - Aggiornamento automatico di `HANDOFF.md` sui turni con modifiche.
