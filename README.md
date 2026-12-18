@@ -1,18 +1,18 @@
 # Engineering Toolkit (Antigravity Plugin)
 
-Plugin globale unificato e portabile (**Windows + Linux**) per progetti di ingegneria su Google Antigravity.
+Plugin globale unificato e portabile (**Windows + Linux + macOS**) per progetti di ingegneria su Google Antigravity.
 
 ## Cosa include
 
 ### Skill (`skills/`)
 1. **`handoff-tracker`** — Aggiorna automaticamente `HANDOFF.md` alla fine di ogni risposta con modifiche e prima di `/compact`.
-2. **`cross-platform-guard`** — Garantisce script, percorsi, encoding UTF-8 e fine riga compatibili tra Windows e Linux; include lo scanner `scripts/check_portability.py` (con `--fix-crlf`).
+2. **`cross-platform-guard`** — Garantisce script, percorsi, encoding UTF-8 e fine riga compatibili tra Windows, Linux e macOS; include lo scanner `scripts/check_portability.py` (con `--fix-crlf`).
 3. **`tech-deck-builder`** — Crea presentazioni tecniche pulite e coerenti con lo stile in `config.json`; include `scripts/build_deck.py` con output **HTML interattivo (stampa PDF 16:9)**, **Marp Markdown** e **PowerPoint `.pptx`** (se `python-pptx` è installato).
 4. **`preflight-check`** — Audit pre-consegna / pre-push (segreti hardcoded, `.env`, file spazzatura/pesanti, CRLF, test/lint, `README`/`HANDOFF`) con report `PASS` / `WARN` / `BLOCK` tramite `scripts/preflight_scan.py`.
 
 ### Regole sempre attive (`rules/AGENTS.md`)
 - Aggiornamento automatico di `HANDOFF.md` sui turni con modifiche.
-- Igiene cross-platform Windows + Linux su codice, script e comandi.
+- Igiene cross-platform Windows + Linux + macOS su codice, script e comandi.
 - Coordinamento con gli hook di sessione (niente stime duplicate nel testo).
 
 ### Hook di sessione (`hooks.json`)
@@ -28,13 +28,13 @@ Plugin globale unificato e portabile (**Windows + Linux**) per progetti di ingeg
 - `blockAboveCompactThreshold`: se `true`, blocca nuovi turni sopra soglia (default `false`).
 - `showTimeEstimate`: attiva/disattiva la stima iniziale del tempo (default `true`).
 - `sync`: controllo dell'auto-sync (`autoPullOnSessionStart`, `minPullIntervalSeconds`, `timeoutSeconds`, `remote`, `branch`).
-- `agyPath`: percorso esplicito di `agy` (lascia `""` per rilevamento automatico su Windows e Linux).
+- `agyPath`: percorso esplicito di `agy` (lascia `""` per rilevamento automatico su Windows, Linux e macOS, incluso `/opt/homebrew/bin/agy`).
 - `weeklyBudgetTokens`: opzionale, usato solo se `agy` non è presente.
 - `deck`: palette colori, font, autore e footer per `tech-deck-builder`.
 - `preflight`: dimensione massima file (`maxFileSizeMb`) e cartelle ignorate.
 - **Override per singolo PC (`config.local.json`):** file opzionale escluso da Git (`.gitignore`) che sovrascrive solo le chiavi locali desiderate senza mai generare conflitti di sync.
 
-## Sincronizzazione multi-dispositivo (Windows e Linux)
+## Sincronizzazione multi-dispositivo (Windows, Linux e macOS)
 
 Vedi la guida compatta in [docs/Guida_Sync_Engineering_Toolkit.pdf](docs/Guida_Sync_Engineering_Toolkit.pdf).
 
@@ -43,7 +43,7 @@ Vedi la guida compatta in [docs/Guida_Sync_Engineering_Toolkit.pdf](docs/Guida_S
   ```powershell
   git clone https://github.com/thedada333/engineering-toolkit.git "$env:USERPROFILE\.gemini\config\plugins\engineering-toolkit"
   ```
-- **Linux / macOS (Bash):**
+- **Linux / macOS (Bash / Zsh):**
   ```bash
   git clone https://github.com/thedada333/engineering-toolkit.git ~/.gemini/config/plugins/engineering-toolkit
   ```
@@ -53,9 +53,12 @@ Vedi la guida compatta in [docs/Guida_Sync_Engineering_Toolkit.pdf](docs/Guida_S
 - `python scripts/sync_plugin.py push -m "descrizione"` — committa, integra (`pull --rebase`) e carica su GitHub
 - `python scripts/sync_plugin.py status` — verifica stato Git, branch e `config.local.json`
 
-### Prerequisiti sull'altro PC
-- Git + Python 3.10+ nel `PATH` (`python` o `python3`).
-- *(Opzionale, consigliato)* `agy` CLI installata e autenticata per la quota settimanale ufficiale:
+### Prerequisiti sul dispositivo
+- Git + Python 3.10+ nel `PATH` (`python` su Windows, `python3` su Linux/macOS):
+  - **Windows:** `winget install -e --id Git.Git`
+  - **Linux (Ubuntu/Debian):** `sudo apt update && sudo apt install -y git python3`
+  - **macOS:** `xcode-select --install` (o con Homebrew: `brew install git python`)
+- *(Opzionale, consigliato)* `agy` CLI (v1.5.22+) installata e autenticata per la quota settimanale ufficiale:
   - Windows (PowerShell): `irm https://antigravity.google/cli/install.ps1 | iex`
   - Linux / macOS: `curl -fsSL https://antigravity.google/cli/install.sh | bash`
 - *(Opzionale)* `pip install python-pptx` solo se desideri anche l'export diretto in `.pptx` oltre a HTML/PDF e Marp.

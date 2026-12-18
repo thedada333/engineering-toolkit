@@ -262,6 +262,7 @@ def resolve_agy_binary(cfg: dict[str, Any]) -> str | None:
             Path.home() / ".local" / "bin" / "agy",
             Path.home() / ".agy" / "bin" / "agy",
             Path.home() / ".antigravity" / "bin" / "agy",
+            Path("/opt/homebrew/bin/agy"),
             Path("/usr/local/bin/agy"),
         ]
     for candidate in candidates:

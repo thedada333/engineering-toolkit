@@ -1,9 +1,9 @@
 # Project Handoff
 
-> **Ultimo aggiornamento:** 2026-12-18 09:38
+> **Ultimo aggiornamento:** 2026-12-18 10:58
 
 ## Stato attuale
-Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engineering-toolkit/`), portabile tra Windows e Linux, versionato in repository GitHub privato (`thedada333/engineering-toolkit`) con **auto-sync multi-dispositivo attivo**:
+Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engineering-toolkit/`), portabile tra Windows, Linux e macOS, versionato in repository GitHub pubblico (`thedada333/engineering-toolkit`) con **auto-sync multi-dispositivo attivo**:
 - `SessionStart` hook (`scripts/sync_plugin.py hook`) per auto-pull silenzioso (`git pull --rebase --autostash`, cooldown 2 min, timeout 6s, fail-open offline, auto-abort su conflitto).
 - CLI `scripts/sync_plugin.py` (`pull` / `push -m "..."` / `status`) + regola always-on in `rules/AGENTS.md` per push automatico a ogni modifica del plugin.
 - Override per singolo PC tramite `config.local.json` (in `.gitignore`) supportato da tutti gli script.
@@ -22,6 +22,14 @@ Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engine
 - **Limite piattaforma su `/compact`**: Antigravity consente l'esecuzione di `/compact` solo all'utente; mantenuto avviso automatico a `>= 100k` token + guardia opzionale `blockAboveCompactThreshold`.
 
 ## Registro modifiche
+
+### 2026-12-18 10:58 — Supporto completo macOS (Apple Silicon + Intel) e aggiornamento documentazione
+- **Sintesi**: completato il supporto macOS (incluso rilevamento automatico `/opt/homebrew/bin/agy` su Apple Silicon) e aggiornati metadati, regole e documentazione a Windows + Linux + macOS (con prerequisiti macOS/Homebrew e stato repo pubblico).
+- **File modificati**:
+  - `scripts/session_tracker_hook.py` — aggiunto `Path("/opt/homebrew/bin/agy")` in `resolve_agy_binary()` per macOS Apple Silicon.
+  - `scripts/check_portability.py`, `plugin.json`, `README.md`, `rules/AGENTS.md`, `skills/cross-platform-guard/SKILL.md` — estesi riferimenti, prerequisiti e controlli a Windows + Linux + macOS.
+  - `HANDOFF.md` — aggiornato con stato repo pubblico e supporto macOS.
+- **Verifica**: `py_compile`, `check_portability.py`, `preflight_scan.py` (`PASS`, 0 blocker / 0 warning) e push su `origin/main` via `scripts/sync_plugin.py push`.
 
 ### 2026-12-18 09:38 — Auto-sync Git multi-dispositivo (Opzione 1) + guida PDF compatta
 - **Sintesi**: implementato l'auto-sync multi-dispositivo del plugin tramite hook `SessionStart`, CLI `sync_plugin.py`, supporto `config.local.json` per override per-PC, regola always-on di auto-push e guida PDF A4 (2 pagine) per configurare nuovi dispositivi Windows/Linux.

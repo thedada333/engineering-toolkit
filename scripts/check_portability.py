@@ -1,4 +1,4 @@
-"""Zero-dependency Windows/Linux portability scanner for Engineering Toolkit."""
+"""Zero-dependency Windows/Linux/macOS portability scanner for Engineering Toolkit."""
 
 from __future__ import annotations
 
@@ -264,7 +264,7 @@ def scan_project(root: Path, include_docs: bool = False, fix_crlf: bool = False)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Controlla la portabilità Windows/Linux di un progetto.")
+    parser = argparse.ArgumentParser(description="Controlla la portabilità Windows/Linux/macOS di un progetto.")
     parser.add_argument("target", nargs="?", default=".", help="Cartella del progetto da scansionare")
     parser.add_argument("--json", action="store_true", help="Stampa output in formato JSON")
     parser.add_argument("--include-docs", action="store_true", help="Includi anche file .md/.rst/.txt")

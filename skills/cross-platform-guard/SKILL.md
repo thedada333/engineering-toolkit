@@ -2,19 +2,20 @@
 name: cross-platform-guard
 description: >-
   Use this skill to ensure scripts, code, build configs, and documentation work
-  cleanly across both Windows (PowerShell/CMD) and Linux (Bash/sh), or when the
-  user asks to audit or fix Windows/Linux portability issues in a repository.
+  cleanly across Windows (PowerShell/CMD), Linux (Bash/sh), and macOS (Zsh/Bash),
+  or when the user asks to audit or fix cross-platform portability issues in a
+  repository.
 ---
 
-# Cross-Platform Guard (Windows + Linux)
+# Cross-Platform Guard (Windows + Linux + macOS)
 
-Checklist e scanner automatico per eliminare i problemi tipici nel passaggio tra PC Windows e PC Linux.
+Checklist e scanner automatico per eliminare i problemi tipici nel passaggio tra PC Windows, Linux e macOS.
 
 ## 1. Quando applicarla
 
 - Quando scrivi o modifichi script (`.py`, `.sh`, `.ps1`, `Makefile`, `package.json`, `hooks.json`, CI/CD).
-- Quando l'utente chiede di rendere portabile un progetto o di verificare la compatibilità Windows/Linux.
-- Quando crei un nuovo repository destinato a essere usato su entrambi i sistemi operativi.
+- Quando l'utente chiede di rendere portabile un progetto o di verificare la compatibilità Windows/Linux/macOS.
+- Quando crei un nuovo repository destinato a essere usato su più sistemi operativi.
 
 ## 2. Scanner automatico (`../../scripts/check_portability.py`)
 
