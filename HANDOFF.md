@@ -1,0 +1,52 @@
+# Project Handoff
+
+> **Ultimo aggiornamento:** 2026-12-18 09:26
+
+## Stato attuale
+Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engineering-toolkit/`), portabile tra Windows e Linux, versionato in repository GitHub privato (`thedada333/engineering-toolkit`). Consolida `handoff-tracker`, `cross-platform-guard`, `tech-deck-builder`, `preflight-check`, stima iniziale del tempo (`PreInvocation`), riepilogo quota/contesto semplificato a 2 numeri (`PostInvocation`) e avviso `/compact` oltre 100.000 token.
+
+## Prossimi passi
+- [ ] (Consigliato) Disattivare il vecchio plugin `token-tracker` dalla pagina Customizations (`customization://token-tracker`) per evitare il doppio blocco di token in chat.
+- [ ] (Opzionale) Personalizzare palette, font e autore nella sezione `"deck"` di `config.json` per le presentazioni.
+- [ ] (Opzionale) Installare `python-pptx` (`pip install python-pptx`) se si vuole anche l'export nativo `.pptx` oltre a HTML/PDF e Marp.
+- [ ] (Opzionale) Clonare `https://github.com/thedada333/engineering-toolkit.git` sugli altri PC Windows/Linux in `~/.gemini/config/plugins/engineering-toolkit/` e aggiornare in futuro con `git pull`.
+
+## Decisioni chiave
+- **Plugin unico portabile (`engineering-toolkit`)**: tutte le skill di ingegneria, la rule always-on e gli hook di sessione vivono in una sola cartella replicabile 1:1 tra Windows e Linux.
+- **Output post-turno minimalista**: sostituito il vecchio blocco verboso con una singola riga a 2 numeri (`Settimana: XX% rimasta · Contesto: XXk/100k · ⏱️ Xs`), mantenendo invariato l'avviso `⚠️` oltre i `100.000` token per `/compact`.
+- **Zero dipendenze obbligatorie**: tutti gli script (`session_tracker_hook.py`, `check_portability.py`, `preflight_scan.py`, `build_deck.py` HTML/Marp) funzionano con la sola libreria standard Python; `python-pptx` è opzionale per `.pptx`.
+- **Limite piattaforma su `/compact`**: Antigravity consente l'esecuzione di `/compact` solo all'utente; mantenuto avviso automatico a `>= 100k` token + guardia opzionale `blockAboveCompactThreshold`.
+
+## Registro modifiche
+
+### 2026-12-18 09:26 — Creazione repository GitHub privato (`thedada333/engineering-toolkit`)
+- **Sintesi**: installati Git (`2.56.1.2`) e GitHub CLI (`2.108.0`) via `winget`, aggiunti `.gitignore` e `.gitattributes` cross-platform, eseguito preflight check (`PASS`, 0 blocker / 0 warning), autenticato account GitHub `thedada333`, inizializzato repo locale su `main`, creata repo privata su GitHub ed eseguito primo push.
+- **File modificati**:
+  - `.gitignore` — creato (esclude `__pycache__/`, `.state/`, file temporanei e di OS/editor)
+  - `.gitattributes` — creato (normalizzazione LF/CRLF tra Linux e Windows)
+  - `HANDOFF.md` — aggiornato con setup Git/GitHub
+- **Verifica**: `preflight_scan.py` esito `PASS` (16 file scansionati, 0 blocker, 0 warning, igiene repo 4/4 `[OK]`), commit e push su `origin/main` completati.
+
+### 2026-12-18 09:12 — Fix esecuzione live hook (`hooks.json` schema + encoding Windows)
+- **Sintesi**: diagnosticato il motivo per cui `PreInvocation` (stima tempo) e `PostInvocation` (recap token/contesto) non apparivano in chat; corretti entrambi i bug riscontrati.
+- **File modificati**:
+  - `hooks.json` — rimosso il wrapper esterno `"hooks": { ... }` non conforme allo schema Antigravity (le chiavi top-level devono essere direttamente i nomi degli hook), aggiunto `"type": "command"` esplicito e portato `PreInvocation.timeout` a `15`s.
+  - `scripts/session_tracker_hook.py` — cambiato output JSON da `ensure_ascii=False` a `ensure_ascii=True` (evita `UnicodeEncodeError` su stdout `cp1252` Windows con emoji), lettura `stdin` esplicita in UTF-8 (`sys.stdin.buffer`), gestione prompt dopo `/compact` e protezione `try/except` in `main()`.
+- **Verifica**: suite `test_engineering_toolkit.py` aggiornata per verificare schema piatto di `hooks.json` ed esecuzione `cmd /c` con ambiente Windows pulito (senza `PYTHONUTF8`/`PYTHONIOENCODING`) + caratteri accentati italiani — tutti i test superati (`exit code 0`), `check_portability.py` 0 errori/0 warning, `preflight_scan.py` `PASS`.
+
+### 2026-12-18 09:03 — Unificazione in `engineering-toolkit` + nuove skill e hook semplificato
+- **Sintesi**: creato il plugin unificato `engineering-toolkit` con 4 skill (`handoff-tracker`, `cross-platform-guard`, `tech-deck-builder`, `preflight-check`), 4 script Python cross-platform e hook di sessione semplificato a 2 numeri con avviso `/compact` >100k; rimosso il vecchio plugin duplicato `handoff-tracker`.
+- **File modificati**:
+  - `plugin.json`, `config.json`, `hooks.json`, `rules/AGENTS.md`, `README.md` — creati
+  - `skills/handoff-tracker/SKILL.md`, `skills/cross-platform-guard/SKILL.md`, `skills/tech-deck-builder/SKILL.md`, `skills/preflight-check/SKILL.md` — creati
+  - `scripts/session_tracker_hook.py`, `scripts/check_portability.py`, `scripts/preflight_scan.py`, `scripts/build_deck.py` — creati
+  - `../handoff-tracker/` — rimosso per evitare collisioni di skill/hook
+- **Verifica**: suite `test_engineering_toolkit.py` eseguita e superata al 100% (validazione `plugin.json`/`config.json`/`hooks.json`, hook `PreInvocation`/`PostInvocation` via `cmd /c`, formato compatto 2 numeri con `agy` + avviso `/compact` >100k, guardia `blockAboveCompactThreshold`, `check_portability.py` AST + `--fix-crlf`, `preflight_scan.py` `PASS` su sé stesso e `BLOCK` su segreti, `build_deck.py` HTML + Marp su tutti gli 8 layout).
+
+### 2026-12-17 12:36 — Installazione `agy` CLI e rilevamento automatico percorso standard
+- **Sintesi**: installata la Antigravity CLI (`agy.exe` v1.5.32 in `%LOCALAPPDATA%\agy\bin\`, checksum SHA-512 verificato, aggiunta al `PATH` utente) e verificata lettura live di `agy usage --json`.
+- **Verifica**: test live superato con estrazione bucket settimanali reali (`Gemini Models` e `Claude and GPT models`).
+
+### 2026-12-17 12:14 — Aggiunta soglia `/compact` (100k token) e stima iniziale del tempo
+- **Sintesi**: aggiunti stima indicativa del tempo (`PreInvocation`, zero token), durata reale, avviso `/compact` oltre 100.000 token e guardia facoltativa `blockAboveCompactThreshold`.
+- **Verifica**: test automatizzati via `cmd /c` superati con exit code `0`.

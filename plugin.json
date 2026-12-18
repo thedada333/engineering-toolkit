@@ -1,0 +1,11 @@
+{
+  "name": "engineering-toolkit",
+  "displayName": "Engineering Toolkit",
+  "version": "1.0.0",
+  "description": "Suite unificata e portabile (Windows/Linux) per ingegneri: handoff automatico, stima tempo e quota compatta con avviso /compact oltre 100k token, guardia cross-platform, generatore di presentazioni tecniche e preflight check pre-consegna.",
+  "suggestedPrompts": [
+    "Fai un preflight check completo del progetto prima del push",
+    "Crea una presentazione tecnica pulita a partire dal progetto e da HANDOFF.md",
+    "Controlla la compatibilità Windows/Linux di script e configurazioni"
+  ]
+}

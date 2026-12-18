@@ -1,0 +1,18 @@
+{
+  "engineering-session-tracker": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python scripts/session_tracker_hook.py pre || python3 scripts/session_tracker_hook.py pre",
+        "timeout": 15
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "python scripts/session_tracker_hook.py post || python3 scripts/session_tracker_hook.py post",
+        "timeout": 15
+      }
+    ]
+  }
+}

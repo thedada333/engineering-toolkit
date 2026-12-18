@@ -1,0 +1,39 @@
+{
+  "agyPath": "",
+  "handoffFilename": "HANDOFF.md",
+  "weeklyBudgetTokens": 0,
+  "rollingWindowDays": 7,
+  "agyTimeoutSeconds": 6,
+  "compactThresholdTokens": 100000,
+  "blockAboveCompactThreshold": false,
+  "showTimeEstimate": true,
+  "deck": {
+    "author": "",
+    "theme": "slate",
+    "primaryColor": "#0F172A",
+    "accentColor": "#2563EB",
+    "backgroundColor": "#FFFFFF",
+    "surfaceColor": "#F8FAFC",
+    "textColor": "#1E293B",
+    "mutedColor": "#64748B",
+    "fontHeading": "Segoe UI",
+    "fontBody": "Segoe UI",
+    "footerText": ""
+  },
+  "preflight": {
+    "maxFileSizeMb": 10,
+    "ignoreDirs": [
+      ".git",
+      "node_modules",
+      ".venv",
+      "venv",
+      "__pycache__",
+      "dist",
+      "build",
+      ".next",
+      "target",
+      ".idea",
+      ".vscode"
+    ]
+  }
+}
