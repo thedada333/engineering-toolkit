@@ -1,6 +1,6 @@
 # Project Handoff
 
-> **Ultimo aggiornamento:** 2026-12-18 11:15
+> **Ultimo aggiornamento:** 2026-12-18 11:20
 
 ## Stato attuale
 Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engineering-toolkit/`), portabile tra Windows, Linux e macOS, versionato in repository GitHub pubblico (`thedada333/engineering-toolkit`) con **auto-sync multi-dispositivo attivo**:
@@ -22,6 +22,13 @@ Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engine
 - **Limite piattaforma su `/compact`**: Antigravity consente l'esecuzione di `/compact` solo all'utente; mantenuto avviso automatico a `>= 100k` token + guardia opzionale `blockAboveCompactThreshold`.
 
 ## Registro modifiche
+
+### 2026-12-18 11:20 — Guida PDF aggiornata per condivisione pubblica (Windows / Linux / macOS)
+- **Sintesi**: rigenerata la guida PDF A4 (2 pagine) in `docs/Guida_Sync_Engineering_Toolkit.pdf` per la repository pubblica: rimossi `gh auth login` e `git config` personali, aggiunto supporto macOS (3 colonne Windows/Linux/macOS), elenco completo delle 6 skill, barra quota `Settimana + 5h` e nota `agy update` per `v1.5.22+`.
+- **File modificati**:
+  - `docs/Guida_Sync_Engineering_Toolkit.pdf` — aggiornato (82 KB, verificato visivamente pagina per pagina via `pdftoppm`).
+  - `HANDOFF.md` — registrato aggiornamento guida PDF.
+- **Verifica**: ispezione visiva di entrambe le pagine A4 (zero tagli/sovrapposizioni), `preflight_scan.py` (`PASS`) e push su `origin/main` via `scripts/sync_plugin.py push`.
 
 ### 2026-12-18 11:15 — Nuova skill `pr-review` (PR review & diff audit)
 - **Sintesi**: aggiunta la skill unificata `pr-review` per revisione strutturata di PR e `git diff` locali (5 assi di audit, severità `[BLOCKER]`/`[MAJOR]`/`[MINOR]`, verdetto `APPROVE` / `APPROVE WITH NITS` / `REQUEST CHANGES`) e aggiornati `README.md` e `plugin.json`.
