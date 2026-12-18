@@ -2,10 +2,11 @@
   "name": "engineering-toolkit",
   "displayName": "Engineering Toolkit",
   "version": "1.0.0",
-  "description": "Suite unificata e portabile (Windows/Linux/macOS) per ingegneri: handoff automatico, stima tempo e quota compatta con avviso /compact oltre 100k token, guardia cross-platform, generatore di presentazioni tecniche e preflight check pre-consegna.",
+  "description": "Suite unificata e portabile (Windows/Linux/macOS) per ingegneri: handoff automatico, stima tempo e quota compatta (settimanale + 5h) con avviso /compact oltre 100k token, guardia cross-platform, generatore di presentazioni tecniche, preflight check e root-cause debug.",
   "suggestedPrompts": [
     "Fai un preflight check completo del progetto prima del push",
+    "Trova la causa radice di questo errore usando root-cause-debug",
     "Crea una presentazione tecnica pulita a partire dal progetto e da HANDOFF.md",
-    "Controlla la compatibilità Windows/Linux di script e configurazioni"
+    "Controlla la compatibilità Windows/Linux/macOS di script e configurazioni"
   ]
 }

@@ -1,6 +1,6 @@
 # Project Handoff
 
-> **Ultimo aggiornamento:** 2026-12-18 10:58
+> **Ultimo aggiornamento:** 2026-12-18 11:12
 
 ## Stato attuale
 Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engineering-toolkit/`), portabile tra Windows, Linux e macOS, versionato in repository GitHub pubblico (`thedada333/engineering-toolkit`) con **auto-sync multi-dispositivo attivo**:
@@ -17,11 +17,20 @@ Plugin globale unificato `engineering-toolkit` (`~/.gemini/config/plugins/engine
 
 ## Decisioni chiave
 - **Plugin unico portabile (`engineering-toolkit`)**: tutte le skill di ingegneria, la rule always-on e gli hook di sessione vivono in una sola cartella replicabile 1:1 tra Windows e Linux.
-- **Output post-turno minimalista**: sostituito il vecchio blocco verboso con una singola riga a 2 numeri (`Settimana: XX% rimasta · Contesto: XXk/100k · ⏱️ Xs`), mantenendo invariato l'avviso `⚠️` oltre i `100.000` token per `/compact`.
+- **Output post-turno minimalista**: barra compatta con quota settimanale, finestra `5h` e contesto (`Settimana: XX% rimasta · 5h: YY% · Contesto: XXk/100k · ⏱️ Xs`), mantenendo invariato l'avviso `⚠️` oltre i `100.000` token per `/compact`.
 - **Zero dipendenze obbligatorie**: tutti gli script (`session_tracker_hook.py`, `check_portability.py`, `preflight_scan.py`, `build_deck.py` HTML/Marp) funzionano con la sola libreria standard Python; `python-pptx` è opzionale per `.pptx`.
 - **Limite piattaforma su `/compact`**: Antigravity consente l'esecuzione di `/compact` solo all'utente; mantenuto avviso automatico a `>= 100k` token + guardia opzionale `blockAboveCompactThreshold`.
 
 ## Registro modifiche
+
+### 2026-12-18 11:12 — Finestra quota 5h, nuova skill `root-cause-debug` e README per repo pubblica
+- **Sintesi**: aggiunta la percentuale rimanente della finestra `5h` nella barra `PostInvocation` da `agy usage --json`, creata la skill `root-cause-debug` (flusso disciplinato in 5 passi), e aggiornati `README.md`, `plugin.json` e `rules/AGENTS.md` per l'uso su repository pubblica (installazione 1-comando in sola lettura + nota `agy update` per `v1.5.22+`).
+- **File modificati**:
+  - `scripts/session_tracker_hook.py` — aggiunti `_is_five_hour_window`, `_extract_five_hour_from_group`, `extract_five_hour_quota` e visualizzazione `· 5h: XX%` accanto alla quota settimanale.
+  - `skills/root-cause-debug/SKILL.md` — creata nuova skill di debugging disciplinato in 5 passi.
+  - `README.md`, `plugin.json`, `rules/AGENTS.md` — documentata finestra `5h`, aggiunta `root-cause-debug`, chiarita installazione pubblica (senza `gh auth`) vs maintainer.
+  - `HANDOFF.md` — aggiornato registro modifiche e decisioni chiave.
+- **Verifica**: `py_compile`, test unitario live su `extract_weekly_quota` + `extract_five_hour_quota` con JSON reale di `agy usage --json`, `check_portability.py`, `preflight_scan.py` (`PASS`) e push su `origin/main` via `scripts/sync_plugin.py push`.
 
 ### 2026-12-18 10:58 — Supporto completo macOS (Apple Silicon + Intel) e aggiornamento documentazione
 - **Sintesi**: completato il supporto macOS (incluso rilevamento automatico `/opt/homebrew/bin/agy` su Apple Silicon) e aggiornati metadati, regole e documentazione a Windows + Linux + macOS (con prerequisiti macOS/Homebrew e stato repo pubblico).

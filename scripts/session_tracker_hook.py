@@ -442,7 +442,75 @@ def _group_matches_family(group: dict[str, Any], family: str) -> bool:
     return "gemini" in label or "google" in label
 
 
-def extract_weekly_quota(raw: dict[str, Any] | list[Any] | None, model_name: str) -> dict[str, Any] | None:
+def _is_five_hour_window(window: dict[str, Any], key_hint: str = "") -> bool:
+    tokens = " ".join(
+        str(window.get(k) or "")
+        for k in ("name", "label", "type", "window", "period", "id", "bucket", "interval")
+    ).lower()
+    combined = f"{key_hint.lower()} {tokens}"
+    if any(
+        marker in combined
+        for marker in ("5h", "5-hour", "5_hour", "5 hour", "five hour", "five-hour", "five_hour")
+    ):
+        return True
+    for dur_key in ("duration_seconds", "durationSeconds", "window_seconds", "windowSeconds"):
+        d = _to_float(window.get(dur_key))
+        if d is not None and 15_000 <= d <= 21_600:
+            return True
+    return False
+
+
+def _extract_five_hour_from_group(group: dict[str, Any]) -> dict[str, Any] | None:
+    for direct_key in ("five_hour", "fiveHour", "5h", "short_term", "shortTerm"):
+        val = group.get(direct_key)
+        if isinstance(val, dict):
+            metrics = _extract_window_metrics(val)
+            if metrics:
+                return metrics
+
+    for flat_rem in ("five_hour_remaining_fraction", "fiveHourRemainingFraction"):
+        v = _to_float(group.get(flat_rem))
+        if v is not None:
+            rem = v * 100.0 if v <= 1.0 else v
+            return {
+                "used_pct": round(max(0.0, min(100.0, 100.0 - rem)), 4),
+                "remaining_pct": round(rem, 4),
+                "resets_at": str(group.get("five_hour_resets_at") or group.get("fiveHourResetAt") or ""),
+            }
+    for flat_used in ("five_hour_used_pct", "fiveHourUsedPct"):
+        v = _to_float(group.get(flat_used))
+        if v is not None:
+            return {
+                "used_pct": round(v, 4),
+                "remaining_pct": round(max(0.0, min(100.0, 100.0 - v)), 4),
+                "resets_at": str(group.get("five_hour_resets_at") or group.get("fiveHourResetAt") or ""),
+            }
+
+    for list_key in ("windows", "buckets", "quotas", "limits", "rate_limits", "rateLimits"):
+        container = group.get(list_key)
+        if isinstance(container, list):
+            for item in container:
+                if isinstance(item, dict) and _is_five_hour_window(item):
+                    metrics = _extract_window_metrics(item)
+                    if metrics:
+                        return metrics
+        elif isinstance(container, dict):
+            for k, item in container.items():
+                if isinstance(item, dict) and _is_five_hour_window(item, key_hint=str(k)):
+                    metrics = _extract_window_metrics(item)
+                    if metrics:
+                        return metrics
+
+    if _is_five_hour_window(group):
+        return _extract_window_metrics(group)
+    return None
+
+
+def _extract_quota_by_extractor(
+    raw: dict[str, Any] | list[Any] | None,
+    model_name: str,
+    extractor: Any,
+) -> dict[str, Any] | None:
     if raw is None:
         return None
 
@@ -463,7 +531,7 @@ def extract_weekly_quota(raw: dict[str, Any] | list[Any] | None, model_name: str
                 groups = [g for g in val if isinstance(g, dict)]
                 break
         if not groups:
-            return _extract_weekly_from_group(root)
+            return extractor(root)
 
     if not groups:
         return None
@@ -471,17 +539,25 @@ def extract_weekly_quota(raw: dict[str, Any] | list[Any] | None, model_name: str
     family = _model_family(model_name)
     for group in groups:
         if _group_matches_family(group, family):
-            metrics = _extract_weekly_from_group(group)
+            metrics = extractor(group)
             if metrics:
                 metrics["group"] = str(group.get("name") or group.get("group") or group.get("label") or family)
                 return metrics
 
     for group in groups:
-        metrics = _extract_weekly_from_group(group)
+        metrics = extractor(group)
         if metrics:
             metrics["group"] = str(group.get("name") or group.get("group") or group.get("label") or "")
             return metrics
     return None
+
+
+def extract_weekly_quota(raw: dict[str, Any] | list[Any] | None, model_name: str) -> dict[str, Any] | None:
+    return _extract_quota_by_extractor(raw, model_name, _extract_weekly_from_group)
+
+
+def extract_five_hour_quota(raw: dict[str, Any] | list[Any] | None, model_name: str) -> dict[str, Any] | None:
+    return _extract_quota_by_extractor(raw, model_name, _extract_five_hour_from_group)
 
 
 def get_scratch_dir(payload: dict[str, Any]) -> Path:
@@ -799,12 +875,14 @@ def handle_post_invocation(payload: dict[str, Any], cfg: dict[str, Any]) -> dict
     else:
         ctx_part = f"**Contesto:** `{ctx_short}`"
 
-    # 1. Primary compact view: official weekly remaining % via `agy usage --json`.
+    # 1. Primary compact view: official weekly + 5h remaining % via `agy usage --json`.
     quota_part: str | None = None
     agy_bin = resolve_agy_binary(cfg)
     if agy_bin:
         post_raw = fetch_agy_usage_json(agy_bin, int(cfg.get("agyTimeoutSeconds") or 6))
         post_weekly = extract_weekly_quota(post_raw, active_model)
+        post_5h = extract_five_hour_quota(post_raw, active_model)
+        parts: list[str] = []
         if post_weekly:
             rem_pct = float(post_weekly["remaining_pct"])
             rem_str = fmt_pct_simple(rem_pct)
@@ -819,9 +897,17 @@ def handle_post_invocation(payload: dict[str, Any], cfg: dict[str, Any]) -> dict
                 else 0.0
             )
             if delta_pct >= 0.05:
-                quota_part = f"**Settimana:** `{rem_str} rimasta` (`-{fmt_pct(delta_pct)}`)"
+                parts.append(f"**Settimana:** `{rem_str} rimasta` (`-{fmt_pct(delta_pct)}`)")
             else:
-                quota_part = f"**Settimana:** `{rem_str} rimasta`"
+                parts.append(f"**Settimana:** `{rem_str} rimasta`")
+        if post_5h:
+            rem_5h_str = fmt_pct_simple(float(post_5h["remaining_pct"]))
+            if post_weekly:
+                parts.append(f"**5h:** `{rem_5h_str}`")
+            else:
+                parts.append(f"**5h:** `{rem_5h_str} rimasta`")
+        if parts:
+            quota_part = " · ".join(parts)
 
     # 2. Clean fallback when `agy` is unavailable.
     if quota_part is None:
