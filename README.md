@@ -15,31 +15,46 @@ Plugin globale unificato e portabile (**Windows + Linux**) per progetti di ingeg
 - Igiene cross-platform Windows + Linux su codice, script e comandi.
 - Coordinamento con gli hook di sessione (niente stime duplicate nel testo).
 
-### Hook di sessione (`hooks.json` → `scripts/session_tracker_hook.py`)
-- **`PreInvocation`:** mostra la stima iniziale del tempo (`⏱️ Tempo stimato`) a zero token di contesto e opzionalmente blocca l'invio oltre soglia se `blockAboveCompactThreshold: true`.
-- **`PostInvocation`:** riepilogo compatto con 2 soli numeri essenziali:
+### Hook di sessione (`hooks.json`)
+- **`SessionStart` (`scripts/sync_plugin.py hook`):** esegue automaticamente un `git pull --rebase --autostash` silenzioso e *fail-open* all'avvio di ogni nuova chat (con throttling di 2 minuti e auto-abort sicuro in caso di conflitti), mantenendo il plugin aggiornato tra tutti i dispositivi.
+- **`PreInvocation` (`scripts/session_tracker_hook.py pre`):** mostra la stima iniziale del tempo (`⏱️ Tempo stimato`) a zero token di contesto e opzionalmente blocca l'invio oltre soglia se `blockAboveCompactThreshold: true`.
+- **`PostInvocation` (`scripts/session_tracker_hook.py post`):** riepilogo compatto con 2 soli numeri essenziali:
   - `📊 Settimana: 64% rimasta (-0,15%) · Contesto: 62k/100k · ⏱️ 12s` *(via `agy usage --json`, con fallback locale automatico se `agy` non è installata)*
   - Avviso evidente `⚠️ Contesto oltre 100k` per ricordare di eseguire `/compact`.
 
-## Configurazione (`config.json`)
+## Configurazione (`config.json` e `config.local.json`)
 
 - `compactThresholdTokens`: soglia avviso `/compact` (default `100000`).
 - `blockAboveCompactThreshold`: se `true`, blocca nuovi turni sopra soglia (default `false`).
 - `showTimeEstimate`: attiva/disattiva la stima iniziale del tempo (default `true`).
+- `sync`: controllo dell'auto-sync (`autoPullOnSessionStart`, `minPullIntervalSeconds`, `timeoutSeconds`, `remote`, `branch`).
 - `agyPath`: percorso esplicito di `agy` (lascia `""` per rilevamento automatico su Windows e Linux).
 - `weeklyBudgetTokens`: opzionale, usato solo se `agy` non è presente.
 - `deck`: palette colori, font, autore e footer per `tech-deck-builder`.
 - `preflight`: dimensione massima file (`maxFileSizeMb`) e cartelle ignorate.
+- **Override per singolo PC (`config.local.json`):** file opzionale escluso da Git (`.gitignore`) che sovrascrive solo le chiavi locali desiderate senza mai generare conflitti di sync.
 
-## Esportazione su altri PC (Windows e Linux)
+## Sincronizzazione multi-dispositivo (Windows e Linux)
 
-Copia l'intera cartella `engineering-toolkit` nella directory plugin globale di Antigravity sull'altro PC:
+Vedi la guida compatta in [docs/Guida_Sync_Engineering_Toolkit.pdf](docs/Guida_Sync_Engineering_Toolkit.pdf).
 
-- **Windows:** `%USERPROFILE%\.gemini\config\plugins\engineering-toolkit\`
-- **Linux / macOS:** `~/.gemini/config/plugins/engineering-toolkit/`
+### Setup rapido su un nuovo PC
+- **Windows (PowerShell):**
+  ```powershell
+  git clone https://github.com/thedada333/engineering-toolkit.git "$env:USERPROFILE\.gemini\config\plugins\engineering-toolkit"
+  ```
+- **Linux / macOS (Bash):**
+  ```bash
+  git clone https://github.com/thedada333/engineering-toolkit.git ~/.gemini/config/plugins/engineering-toolkit
+  ```
+
+### Comandi manuali utili (`scripts/sync_plugin.py`)
+- `python scripts/sync_plugin.py pull` — scarica subito gli aggiornamenti
+- `python scripts/sync_plugin.py push -m "descrizione"` — committa, integra (`pull --rebase`) e carica su GitHub
+- `python scripts/sync_plugin.py status` — verifica stato Git, branch e `config.local.json`
 
 ### Prerequisiti sull'altro PC
-- Python 3.10+ nel `PATH` (`python` o `python3`).
+- Git + Python 3.10+ nel `PATH` (`python` o `python3`).
 - *(Opzionale, consigliato)* `agy` CLI installata e autenticata per la quota settimanale ufficiale:
   - Windows (PowerShell): `irm https://antigravity.google/cli/install.ps1 | iex`
   - Linux / macOS: `curl -fsSL https://antigravity.google/cli/install.sh | bash`

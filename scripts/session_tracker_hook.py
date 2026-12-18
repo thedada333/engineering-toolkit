@@ -26,6 +26,7 @@ from typing import Any
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PLUGIN_ROOT / "config.json"
+LOCAL_CONFIG_PATH = PLUGIN_ROOT / "config.local.json"
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "agyPath": "",
@@ -102,13 +103,14 @@ ACTION_KEYWORDS = (
 
 def load_config() -> dict[str, Any]:
     cfg = dict(DEFAULT_CONFIG)
-    try:
-        if CONFIG_PATH.is_file():
-            raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            if isinstance(raw, dict):
-                cfg.update(raw)
-    except Exception:
-        pass
+    for path in (CONFIG_PATH, LOCAL_CONFIG_PATH):
+        try:
+            if path.is_file():
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    cfg.update(raw)
+        except Exception:
+            pass
     return cfg
 
 

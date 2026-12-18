@@ -11,6 +11,7 @@ from typing import Any
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PLUGIN_ROOT / "config.json"
+LOCAL_CONFIG_PATH = PLUGIN_ROOT / "config.local.json"
 
 DEFAULT_IGNORE_DIRS = {
     ".git",
@@ -75,17 +76,18 @@ DOC_EXTENSIONS = {".md", ".rst", ".txt"}
 def load_preflight_config() -> tuple[set[str], float]:
     ignore_dirs = set(DEFAULT_IGNORE_DIRS)
     max_mb = 10.0
-    try:
-        if CONFIG_PATH.is_file():
-            cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            pf = cfg.get("preflight", {})
-            if isinstance(pf, dict):
-                if isinstance(pf.get("ignoreDirs"), list):
-                    ignore_dirs.update(str(d) for d in pf["ignoreDirs"])
-                if pf.get("maxFileSizeMb"):
-                    max_mb = float(pf["maxFileSizeMb"])
-    except Exception:
-        pass
+    for path in (CONFIG_PATH, LOCAL_CONFIG_PATH):
+        try:
+            if path.is_file():
+                cfg = json.loads(path.read_text(encoding="utf-8"))
+                pf = cfg.get("preflight", {})
+                if isinstance(pf, dict):
+                    if isinstance(pf.get("ignoreDirs"), list):
+                        ignore_dirs.update(str(d) for d in pf["ignoreDirs"])
+                    if pf.get("maxFileSizeMb"):
+                        max_mb = float(pf["maxFileSizeMb"])
+        except Exception:
+            pass
     return ignore_dirs, max_mb
 
 

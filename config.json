@@ -7,6 +7,13 @@
   "compactThresholdTokens": 100000,
   "blockAboveCompactThreshold": false,
   "showTimeEstimate": true,
+  "sync": {
+    "autoPullOnSessionStart": true,
+    "minPullIntervalSeconds": 120,
+    "timeoutSeconds": 6,
+    "remote": "origin",
+    "branch": "main"
+  },
   "deck": {
     "author": "",
     "theme": "slate",

@@ -4,8 +4,9 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Local hook runtime state
+# Local hook runtime state & per-machine config overrides
 .state/
+config.local.json
 
 # OS & editor junk
 .DS_Store

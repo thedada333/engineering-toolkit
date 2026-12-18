@@ -15,6 +15,7 @@ from typing import Any
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PLUGIN_ROOT / "config.json"
+LOCAL_CONFIG_PATH = PLUGIN_ROOT / "config.local.json"
 
 DEFAULT_STYLE: dict[str, str] = {
     "author": "",
@@ -33,16 +34,17 @@ DEFAULT_STYLE: dict[str, str] = {
 
 def load_deck_style() -> dict[str, str]:
     style = dict(DEFAULT_STYLE)
-    try:
-        if CONFIG_PATH.is_file():
-            cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-            deck_cfg = cfg.get("deck", {})
-            if isinstance(deck_cfg, dict):
-                for k, v in deck_cfg.items():
-                    if v is not None:
-                        style[k] = str(v)
-    except Exception:
-        pass
+    for path in (CONFIG_PATH, LOCAL_CONFIG_PATH):
+        try:
+            if path.is_file():
+                cfg = json.loads(path.read_text(encoding="utf-8"))
+                deck_cfg = cfg.get("deck", {})
+                if isinstance(deck_cfg, dict):
+                    for k, v in deck_cfg.items():
+                        if v is not None:
+                            style[k] = str(v)
+        except Exception:
+            pass
     return style
 
 

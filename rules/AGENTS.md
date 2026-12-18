@@ -23,3 +23,9 @@ Quando scrivi codice, script, istruzioni o file di configurazione per qualsiasi 
 - Assicurati che gli script shell Linux (`.sh`) usino fine riga `LF` (mai `CRLF`) e preferisci `#!/usr/bin/env bash` o `#!/usr/bin/env sh`.
 - Quando fornisci comandi terminale in documentazione o README, evita assunzioni POSIX su PowerShell 5.1 (es. `&&`, `rm -rf`, `grep`, `export`) oppure indica chiaramente la variante Windows e quella Linux.
 - Applica la skill `cross-platform-guard` ogni volta che serve un controllo sistematico di portabilità.
+
+## 4. Sincronizzazione multi-dispositivo del plugin (`engineering-toolkit`)
+
+- Ogni nuova sessione esegue automaticamente un `git pull --rebase --autostash` silenzioso tramite l'hook `SessionStart` (`scripts/sync_plugin.py hook`).
+- Quando modifichi uno o più file del plugin `engineering-toolkit` su qualsiasi PC, dopo aver aggiornato `HANDOFF.md` e verificato i test, esegui `python scripts/sync_plugin.py push -m "<breve sintesi>"` (o `python3` su Linux) così le modifiche vengono subito sincronizzate su GitHub e disponibili su tutti gli altri dispositivi.
+- Per impostazioni specifiche di una singola macchina (es. `agyPath` personalizzato), usa `config.local.json` (ignorato da Git) anziché modificare `config.json`.

@@ -1,5 +1,12 @@
 {
   "engineering-session-tracker": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python scripts/sync_plugin.py hook || python3 scripts/sync_plugin.py hook",
+        "timeout": 10
+      }
+    ],
     "PreInvocation": [
       {
         "type": "command",
